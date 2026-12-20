@@ -38,7 +38,7 @@ pnpm build
 
 ## 部署
 
-仓库已接入 Cloudflare Pages 的 Git 集成，推送到 `main` 分支自动构建并部署到 <https://seakdeok.pages.dev>。构建命令 `npm install -g pnpm@12.26.0 && pnpm install && pnpm build`，输出目录 `dist`。
+仓库已接入 Cloudflare Pages 的 Git 集成，推送到 `main` 分支自动构建并部署到 <https://seakdeok.pages.dev>。构建命令 `pnpm build`，输出目录 `dist`，Node 版本 22.12.0。
 
 ## 来源与许可
 
