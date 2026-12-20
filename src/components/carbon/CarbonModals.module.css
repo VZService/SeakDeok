@@ -1,0 +1,147 @@
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.titleIcon {
+  flex: none;
+  color: var(--dsw-alias-brand-text);
+}
+
+.taskHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.taskTag {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dsw-alias-brand-text);
+  background-color: var(--dsw-alias-interactive-bg-hover);
+}
+
+.desc {
+  margin: 0;
+  white-space: pre-line;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.questionBox {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: var(--dsw-alias-bg-base);
+  border: 1px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.answerInput {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  background-color: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.answerInput:focus {
+  border-color: var(--dsw-alias-brand-text);
+}
+
+.answerInput::placeholder {
+  color: var(--dsw-alias-label-dimmed);
+}
+
+.creditBox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background-color: var(--dsw-alias-bg-base);
+}
+
+.plus {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--dsw-alias-brand-text);
+}
+
+.creditTitle {
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.creditSub {
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dsw-alias-label-dimmed);
+}
+
+.audio {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.readText {
+  margin-top: 12px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: var(--dsw-alias-bg-base);
+  border: 1px solid var(--dsw-alias-border-l2);
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--dsw-alias-label-primary);
+}
+
+.recordRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.recordDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--dsw-alias-state-error-primary);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
