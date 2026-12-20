@@ -17,17 +17,20 @@ export const MobileHeader = ({ title }: { title?: string }) => {
         aria-label={t('expandSiderbarButton')}
         onClick={openMobileSider}
       />
+      {title === undefined ? (
+        <div className={styles.spacer} />
+      ) : (
+        <div className={styles.title}>{title}</div>
+      )}
+      <span className={styles.freeBadge}>{t('freeBadge')}</span>
       {title === undefined ? null : (
-        <>
-          <div className={styles.title}>{title}</div>
-          <IconButton
-            size="xl"
-            tone="primary"
-            icon={<IconNewChatOutline20 />}
-            aria-label={t('newChat')}
-            onClick={newChat}
-          />
-        </>
+        <IconButton
+          size="xl"
+          tone="primary"
+          icon={<IconNewChatOutline20 />}
+          aria-label={t('newChat')}
+          onClick={newChat}
+        />
       )}
     </div>
   )

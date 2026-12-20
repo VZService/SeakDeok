@@ -29,6 +29,7 @@ export const SessionView = ({
           <div className={clsx(styles.title, siderCollapsed && styles.withCollapsedSider)}>
             {title}
           </div>
+          <span className={styles.freeBadge}>{t('freeBadge')}</span>
         </div>
       )}
       <MessageList

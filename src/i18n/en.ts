@@ -211,5 +211,9 @@ export const en = {
   carbonDislikeToast: 'Disliked. No need to be so hard on yourself',
   carbonMicFailed: 'Cannot use the microphone. Please check the permission',
   carbonNo: 'No',
+  promoBanner: '🎉 Totally free · No login · Unlimited · All features open',
+  promoFreePill: '🔥 Totally free · Unlimited · No payment',
+  promoFreeHint: 'Supports long text, file upload and web search',
+  freeBadge: 'Totally free',
   carbonYes: 'Yes',
 } satisfies Record<keyof typeof zh, string>

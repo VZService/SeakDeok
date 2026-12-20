@@ -72,7 +72,9 @@ export const App = () => {
 
   return (
     <>
-      <div ref={frameRef} className={styles.frame}>
+      <div ref={frameRef} className={styles.shell}>
+        <div className={styles.promo}>{t('promoBanner')}</div>
+        <div className={styles.frame}>
         {isMobile ? <MobileSider /> : siderCollapsed ? null : <Sider />}
         <main className={styles.main}>
           {saveError ? (
@@ -127,7 +129,8 @@ export const App = () => {
             )}
           </div>
         </main>
-        <SearchPanel />
+          <SearchPanel />
+        </div>
       </div>
       <CarbonModals />
       <Toast />

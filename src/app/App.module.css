@@ -1,6 +1,31 @@
-.frame {
+.shell {
   position: absolute;
   inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--dsw-alias-bg-base);
+}
+
+.promo {
+  flex: none;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, #5b5bf5 0%, #4f6ef7 55%, #3b82f6 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
   display: flex;
   overflow: hidden;
   background-color: var(--dsw-alias-bg-base);
@@ -53,7 +78,7 @@
 }
 
 @media not all and (min-width: 768px) {
-  .frame {
+  .shell {
     position: fixed;
     top: var(--app-viewport-top, 0px);
     bottom: auto;
@@ -61,7 +86,7 @@
   }
 
   @supports not (height: 100dvh) {
-    .frame {
+    .shell {
       --app-viewport-height: 100vh;
     }
   }

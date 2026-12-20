@@ -199,5 +199,9 @@ export const zh = {
   carbonDislikeToast: '已点踩，也不必对自己这么严格',
   carbonMicFailed: '无法使用麦克风，请检查权限',
   carbonNo: '否',
+  promoBanner: '🎉 完全免费 · 无需登录 · 不限次数 · 全部功能开放',
+  promoFreePill: '🔥 完全免费 · 不限次数 · 无需付费',
+  promoFreeHint: '支持长文本、文件上传与联网搜索',
+  freeBadge: '完全免费',
   carbonYes: '是',
 } as const
