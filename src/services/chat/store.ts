@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createId } from '../../utils/id.js'
 import { useSettings } from '../settings.js'
-import { cancelAnswerTask, openAnswerTask } from '../carbon/taskStore.js'
+import { cancelAnswerTask, openAnswerTask, openContinueTask, type AnswerPayload } from '../carbon/taskStore.js'
 import { appendBranch, getVisibleMessages, selectVersion } from './branches.js'
 import { clearDraft, clearSentDraft, getDraft, prepareDraftMessage } from './drafts.js'
 import {
@@ -130,10 +130,22 @@ const thinkingText = (question: string) =>
     '结论：直接采用你提供的答案，省时省电',
   ].join('\n')
 
+const composeAnswer = (payload: AnswerPayload) => {
+  const parts: string[] = []
+  if (payload.attachmentNotes) {
+    parts.push(`> 附件自述（由你提供）：${payload.attachmentNotes}`)
+  }
+  parts.push(payload.answer)
+  if (payload.searchNote) {
+    parts.push(`> 来源（由你提供）：${payload.searchNote}`)
+  }
+  return parts.join('\n\n')
+}
+
 const completeReply = (
   sessionId: string,
   replyId: string,
-  answer: string,
+  payload: AnswerPayload,
   question: string
 ) => {
   updateReply(sessionId, replyId, (reply) => {
@@ -142,12 +154,12 @@ const completeReply = (
     if (reply.thinking) {
       blocks.push({
         type: 'thinking',
-        thinking: thinkingText(question),
+        thinking: payload.thinking || thinkingText(question),
         startedAt: reply.createdAt,
         endedAt: now,
       })
     }
-    blocks.push({ type: 'text', text: answer, citations: [] })
+    blocks.push({ type: 'text', text: composeAnswer(payload), citations: [] })
     return { ...reply, status: 'done', stopReason: 'end_turn', blocks }
   })
   clearStream(sessionId)
@@ -159,7 +171,12 @@ const cancelReply = (sessionId: string, replyId: string) => {
 }
 
 /** 发起一次「先由用户回答」的任务：挂起等待状态并弹出任务弹窗 */
-const startAnswerTask = (sessionId: string, reply: AssistantMessage, question: string) => {
+const startAnswerTask = (
+  sessionId: string,
+  reply: AssistantMessage,
+  question: string,
+  files: string[] = []
+) => {
   set((state) => ({
     streaming: { ...state.streaming, [sessionId]: new AbortController() },
   }))
@@ -167,7 +184,10 @@ const startAnswerTask = (sessionId: string, reply: AssistantMessage, question: s
     sessionId,
     replyId: reply.id,
     question,
-    onSubmit: (answer) => completeReply(sessionId, reply.id, answer, question),
+    thinking: reply.thinking === true,
+    search: reply.search === true,
+    files,
+    onSubmit: (payload) => completeReply(sessionId, reply.id, payload, question),
     onCancel: () => cancelReply(sessionId, reply.id),
   })
 }
@@ -282,7 +302,7 @@ export const sendMessage = (targetSessionId: string | null) => {
     updatedAt: now,
   }))
   clearSentDraft(targetSessionId)
-  startAnswerTask(sessionId, reply, text)
+  startAnswerTask(sessionId, reply, text, question.files.map((file) => file.name))
   return true
 }
 
@@ -307,7 +327,7 @@ export const regenerateReply = (sessionId: string, messageId?: string) => {
     ...appendBranch(state, question.id, [reply]),
     updatedAt: Date.now(),
   }))
-  startAnswerTask(sessionId, reply, question.content)
+  startAnswerTask(sessionId, reply, question.content, question.files.map((file) => file.name))
 }
 
 /** 编辑提问后新增同父版本，保留原附件；新提问同样由用户作答 */
@@ -338,7 +358,7 @@ export const editMessage = (sessionId: string, messageId: string, content: strin
     ...appendBranch(state, path[index - 1]?.id ?? null, [question, reply]),
     updatedAt: Date.now(),
   }))
-  startAnswerTask(sessionId, reply, text)
+  startAnswerTask(sessionId, reply, text, question.files.map((file) => file.name))
   return true
 }
 
@@ -349,9 +369,40 @@ export const selectMessageVersion = (sessionId: string, messageId: string) => {
   updateSession(sessionId, (session) => selectVersion(session, messageId))
 }
 
+/** 继续生成：由用户自己接着写回答，追加到最后一个文本块 */
 export const continueReply = (sessionId: string, messageId: string) => {
-  void sessionId
-  void messageId
+  if (get().importingHistory || getStreamController(sessionId)) {
+    return
+  }
+  const session = getSession(sessionId)
+  if (!session) {
+    return
+  }
+  const path = getVisibleMessages(session)
+  const last = path.at(-1)
+  if (last?.role !== 'assistant' || last.id !== messageId) {
+    return
+  }
+  openContinueTask({
+    sessionId,
+    replyId: messageId,
+    onSubmit: (text) => {
+      updateReply(sessionId, messageId, (reply) => {
+        const blocks = [...reply.blocks]
+        const index = blocks.findLastIndex((block) => block.type === 'text')
+        if (index >= 0) {
+          const block = blocks[index]
+          if (block.type === 'text') {
+            blocks[index] = { ...block, text: `${block.text}\n\n${text}` }
+          }
+        } else {
+          blocks.push({ type: 'text', text, citations: [] })
+        }
+        return { ...reply, blocks }
+      })
+    },
+    onCancel: () => {},
+  })
 }
 
 export const retryUpload = (sessionId: string, messageId: string) => {

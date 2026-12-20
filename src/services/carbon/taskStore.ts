@@ -1,12 +1,34 @@
 import { create } from 'zustand'
 
+export type AnswerPayload = {
+  answer: string
+  /** 用户自己写的思考过程，开启深度思考时必填 */
+  thinking?: string
+  /** 用户自己看完附件后写下的关键内容 */
+  attachmentNotes?: string
+  /** 用户自己搜索后贴进来的链接或资料 */
+  searchNote?: string
+}
+
 /** 回答任务：用户先自己回答提问，再把答案当作 AI 回复展示 */
 export type AnswerTask = {
   kind: 'answer'
   sessionId: string
   replyId: string
   question: string
-  onSubmit: (answer: string) => void
+  thinking: boolean
+  search: boolean
+  files: string[]
+  onSubmit: (payload: AnswerPayload) => void
+  onCancel: () => void
+}
+
+/** 继续生成任务：用户自己接着写回答 */
+export type ContinueTask = {
+  kind: 'continue'
+  sessionId: string
+  replyId: string
+  onSubmit: (text: string) => void
   onCancel: () => void
 }
 
@@ -25,7 +47,7 @@ export type ReadAloudTask = {
   onError: (error: unknown) => void
 }
 
-export type CarbonTask = AnswerTask | TranscribeTask | ReadAloudTask
+export type CarbonTask = AnswerTask | ContinueTask | TranscribeTask | ReadAloudTask
 
 type CarbonState = {
   task: CarbonTask | null
@@ -35,6 +57,9 @@ export const useCarbonTask = create<CarbonState>(() => ({ task: null }))
 
 export const openAnswerTask = (task: Omit<AnswerTask, 'kind'>) =>
   useCarbonTask.setState({ task: { kind: 'answer', ...task } })
+
+export const openContinueTask = (task: Omit<ContinueTask, 'kind'>) =>
+  useCarbonTask.setState({ task: { kind: 'continue', ...task } })
 
 /** 打开转写弹窗，返回用户确认的文本；取消或中止返回 null */
 export const openTranscribeTask = (audio: Blob, signal?: AbortSignal): Promise<string | null> =>
@@ -75,6 +100,10 @@ export const closeCarbonTask = () => useCarbonTask.setState({ task: null })
 export const cancelAnswerTask = (sessionId: string) => {
   const task = useCarbonTask.getState().task
   if (task?.kind === 'answer' && task.sessionId === sessionId) {
+    useCarbonTask.setState({ task: null })
+    task.onCancel()
+  }
+  if (task?.kind === 'continue' && task.sessionId === sessionId) {
     useCarbonTask.setState({ task: null })
     task.onCancel()
   }

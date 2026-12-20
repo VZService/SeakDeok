@@ -8,7 +8,6 @@ import {
   IconWarningOutline16,
 } from '../base/icons.js'
 import { describeReply } from '../../services/chat/describe.js'
-import { canContinueReply } from '../../services/chat/reply.js'
 import { continueReply, regenerateReply } from '../../services/chat/store.js'
 import { stopReadAloud } from '../../services/speech/readAloud.js'
 import type { AssistantMessage as AssistantMessageType } from '../../services/chat/types.js'
@@ -167,7 +166,7 @@ export const AssistantMessage = memo(function AssistantMessage({
             />
             <span className={styles.credit}>{creditLabel()}</span>
           </div>
-          {isLast && canContinueReply(message) ? (
+          {isLast && !refused && responseText ? (
             <Button
               variant="outlined"
               size="s"

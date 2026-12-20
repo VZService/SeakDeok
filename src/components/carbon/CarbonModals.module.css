@@ -145,3 +145,40 @@
     opacity: 1;
   }
 }
+
+.taskMain {
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+.fieldLabel {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.extraInput {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 62px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l3);
+  background-color: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.extraInput:focus {
+  border-color: var(--dsw-alias-brand-text);
+}
+
+.extraInput::placeholder {
+  color: var(--dsw-alias-label-dimmed);
+}

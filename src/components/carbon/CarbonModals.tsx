@@ -6,6 +6,7 @@ import {
   closeCarbonTask,
   useCarbonTask,
   type AnswerTask,
+  type ContinueTask,
   type ReadAloudTask,
   type TranscribeTask,
 } from '../../services/carbon/taskStore.js'
@@ -23,6 +24,9 @@ export const CarbonModals = () => {
   if (task.kind === 'answer') {
     return <AnswerModal key={task.replyId} task={task} />
   }
+  if (task.kind === 'continue') {
+    return <ContinueModal key={`continue-${task.replyId}`} task={task} />
+  }
   if (task.kind === 'transcribe') {
     return <TranscribeModal key={task.audioUrl} task={task} />
   }
@@ -33,6 +37,9 @@ const AnswerModal = ({ task }: { task: AnswerTask }) => {
   const t = useTranslate()
   const [step, setStep] = useState<'confirm' | 'task' | 'done'>('confirm')
   const [answer, setAnswer] = useState('')
+  const [thinking, setThinking] = useState('')
+  const [attachmentNotes, setAttachmentNotes] = useState('')
+  const [searchNote, setSearchNote] = useState('')
 
   const cancel = () => {
     closeCarbonTask()
@@ -66,7 +73,11 @@ const AnswerModal = ({ task }: { task: AnswerTask }) => {
   }
 
   if (step === 'task') {
-    const canSubmit = answer.trim().length > 0
+    const canSubmit =
+      answer.trim().length > 0 &&
+      (!task.thinking || thinking.trim().length > 0) &&
+      (task.files.length === 0 || attachmentNotes.trim().length > 0) &&
+      (!task.search || searchNote.trim().length > 0)
     return (
       <Modal
         title={
@@ -75,6 +86,7 @@ const AnswerModal = ({ task }: { task: AnswerTask }) => {
             {t('carbonTaskTitle')}
           </span>
         }
+        mainClassName={styles.taskMain}
         onClose={cancel}
         footer={
           <Button block disabled={!canSubmit} onClick={() => setStep('done')}>
@@ -84,6 +96,41 @@ const AnswerModal = ({ task }: { task: AnswerTask }) => {
       >
         <p className={styles.desc}>{t('carbonTaskDesc')}</p>
         <div className={styles.questionBox}>{task.question}</div>
+        {task.files.length > 0 ? (
+          <>
+            <div className={styles.fieldLabel}>
+              {t('carbonFilesLabel', { names: task.files.join('、') })}
+            </div>
+            <textarea
+              className={styles.extraInput}
+              placeholder={t('carbonFilesPlaceholder')}
+              value={attachmentNotes}
+              onChange={(event) => setAttachmentNotes(event.target.value)}
+            />
+          </>
+        ) : null}
+        {task.thinking ? (
+          <>
+            <div className={styles.fieldLabel}>{t('carbonThinkingLabel')}</div>
+            <textarea
+              className={styles.extraInput}
+              placeholder={t('carbonThinkingPlaceholder')}
+              value={thinking}
+              onChange={(event) => setThinking(event.target.value)}
+            />
+          </>
+        ) : null}
+        {task.search ? (
+          <>
+            <div className={styles.fieldLabel}>{t('carbonSearchLabel')}</div>
+            <textarea
+              className={styles.extraInput}
+              placeholder={t('carbonSearchPlaceholder')}
+              value={searchNote}
+              onChange={(event) => setSearchNote(event.target.value)}
+            />
+          </>
+        ) : null}
         <textarea
           className={styles.answerInput}
           placeholder={t('carbonAnswerPlaceholder')}
@@ -96,9 +143,14 @@ const AnswerModal = ({ task }: { task: AnswerTask }) => {
   }
 
   const submit = () => {
-    const text = answer.trim()
+    const payload = {
+      answer: answer.trim(),
+      thinking: task.thinking ? thinking.trim() : undefined,
+      attachmentNotes: task.files.length > 0 ? attachmentNotes.trim() : undefined,
+      searchNote: task.search ? searchNote.trim() : undefined,
+    }
     closeCarbonTask()
-    task.onSubmit(text)
+    task.onSubmit(payload)
   }
 
   return (
@@ -120,6 +172,49 @@ const AnswerModal = ({ task }: { task: AnswerTask }) => {
         </div>
       </div>
       <p className={styles.note}>{t('carbonDoneNote')}</p>
+    </Modal>
+  )
+}
+
+const ContinueModal = ({ task }: { task: ContinueTask }) => {
+  const t = useTranslate()
+  const [text, setText] = useState('')
+  const cancel = () => {
+    closeCarbonTask()
+    task.onCancel()
+  }
+  const submit = () => {
+    const value = text.trim()
+    if (!value) {
+      return
+    }
+    closeCarbonTask()
+    task.onSubmit(value)
+  }
+  return (
+    <Modal
+      title={t('carbonContinueTitle')}
+      closable
+      onClose={cancel}
+      footer={
+        <>
+          <Button variant="outlined" onClick={cancel}>
+            {t('cancel')}
+          </Button>
+          <Button disabled={text.trim().length === 0} onClick={submit}>
+            {t('carbonContinueButton')}
+          </Button>
+        </>
+      }
+    >
+      <p className={styles.desc}>{t('carbonContinueDesc')}</p>
+      <textarea
+        className={styles.answerInput}
+        placeholder={t('carbonContinuePlaceholder')}
+        value={text}
+        autoFocus
+        onChange={(event) => setText(event.target.value)}
+      />
     </Modal>
   )
 }
